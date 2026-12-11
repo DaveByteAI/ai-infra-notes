@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DaveByteAI 的 AI 基础设施工程笔记。">
+<title>AI Infra Notes · DaveByteAI</title>
+<style>
+:root{color-scheme:dark;--bg:#10151b;--surface:#151d26;--line:#303a47;--soft:#aab9ca;--ink:#eef3fa;--mint:#a9f0ce;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 system-ui,sans-serif}a{color:inherit;text-decoration:none}a:hover{color:var(--mint)}button,input{font:inherit}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:4px}.shell{width:min(1160px,calc(100% - 64px));margin:auto}header{border-bottom:1px solid var(--line)}header .shell,footer .shell{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:18px}nav{display:flex;gap:24px;color:var(--soft);font-size:.9rem}.brand{font:700 .95rem var(--mono)}.brand span{color:var(--mint)}.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:50px;padding-block:76px;border-bottom:1px solid var(--line)}.eyebrow,.meta{font: .84rem/1.5 var(--mono);letter-spacing:.045em;color:var(--mint)}h1{font-size:clamp(3.2rem,7vw,6.2rem);letter-spacing:-.085em;line-height:.95;margin:16px 0 24px}h1 span{color:var(--mint)}.hero p,.intro,.post p{color:var(--soft)}.hero p{max-width:29em;margin-bottom:28px}.primary{display:inline-block;background:var(--mint);color:#101a17;padding:9px 17px;border-radius:4px;font-weight:650}.primary:hover{color:#101a17;background:#d7ffe8}.diagram{margin:0;border:1px solid var(--line);background:radial-gradient(#344451 1px,transparent 1px) 0 0 / 15px 15px,#111b24;border-radius:8px;overflow:hidden}.diagram figcaption,.legend{padding:12px 18px;background:#151e27;color:var(--soft);font:.8rem var(--mono)}.diagram figcaption{border-bottom:1px solid var(--line)}.legend{border-top:1px solid var(--line)}.pipeline{display:grid;grid-template-columns:1fr 35px 1fr;align-items:center;padding:34px 22px 18px}.box{text-align:center;background:#192832;border:1px solid #61778a;padding:13px 5px;border-radius:5px;font:700 .98rem var(--mono)}.box small{display:block;margin-top:7px;color:var(--soft);font:normal .83rem system-ui}.wire{border-top:2px solid var(--mint)}.cache{text-align:center;border:1px dashed #6aa78f;background:#192b2a;color:var(--mint);margin:0 22px 32px;padding:8px;font:.85rem var(--mono)}section{padding-block:42px}h2{margin:0;font-size:2rem;letter-spacing:-.045em}.intro{margin-top:5px}.controls{display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px;margin:24px 0 16px}.filters{display:flex;gap:7px;flex-wrap:wrap}button,input{border:1px solid var(--line);color:var(--ink);background:var(--surface);border-radius:5px;padding:7px 12px}button{cursor:pointer}button[aria-pressed=true]{background:#223c36;color:var(--mint);border-color:#5e997f}input{width:min(100%,260px)}#count{color:var(--soft);font-size:.85rem}.post{display:grid;grid-template-columns:110px 1fr auto;gap:18px;padding:20px 0;border-top:1px solid var(--line);align-items:baseline}.post h3{margin:0;font-size:1.2rem}.post p{margin:3px 0 0}.post time{color:var(--soft);font:.82rem var(--mono)}footer{border-top:1px solid var(--line);color:var(--soft);font-size:.9rem}.reading{max-width:760px;min-height:70vh}.reading h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.05em;line-height:1.15}.reading h2{font-size:1.25rem;margin-top:30px}.reading p{color:#c4d0df}.back{display:inline-block;margin-bottom:22px;color:var(--mint)}[hidden]{display:none!important}@media(max-width:760px){.shell{width:calc(100% - 32px)}.hero{grid-template-columns:1fr;gap:30px;padding-block:42px}.post{grid-template-columns:1fr auto;gap:5px 12px}.post time{grid-column:1/-1}nav{gap:12px}footer .shell{flex-wrap:wrap;padding-block:12px}}
+</style>
+<header><div class="shell"><a class="brand" href="#home"><span>▦</span> DaveByteAI</a><nav aria-label="主导航"><a href="#notes">文章索引</a><a href="https://github.com/DaveByteAI">GitHub</a></nav></div></header>
+<main class="shell">
+<div id="home">
+<div class="hero">
+<div><div class="eyebrow">DAVE BYTE / ENGINEERING NOTES</div><h1>AI Infra<br><span>Notes.</span></h1><p>拆解推理引擎、GPU 与分布式系统。沿着一个请求，看计算在哪里发生、数据怎样搬运、延迟花在哪里。</p><a class="primary" href="#notes">浏览工程笔记</a></div>
+<figure class="diagram"><figcaption>推理架构 / PREFILL–DECODE</figcaption><div class="pipeline"><div class="box">Prefill<small>处理 Prompt</small></div><div class="wire" aria-hidden="true"></div><div class="box">Decode<small>逐步生成 Token</small></div></div><div class="cache">Prefill 将 KV 交给 Decode</div><div class="legend">架构示意 · P/D 分离</div></figure>
+</div>
+<section id="notes"><h2>文章时间轴</h2><p class="intro">样稿按日期排列，可按技术主题筛选。</p><div class="controls"><div id="filters" class="filters" aria-label="按主题筛选"></div><input id="query" type="search" aria-label="搜索笔记" placeholder="搜索标题、主题或正文"></div><p id="count" role="status"></p><div id="posts"></div></section>
+</div>
+<section id="reading" class="reading" hidden tabindex="-1"></section>
+</main>
+<footer><div class="shell"><span>AI Infra Notes · DaveByteAI</span><span>测试站 · 内容为示例样稿</span></div></footer>
+<script>
+const posts = [
+  {id:'pd', date:'2026-12-11', topic:'推理引擎', title:'PD 分离之后，KV Cache 怎么交接？', summary:'从 Prefill 的输出，到 Decode 的接收，再到多轮会话复用。', sections:[
+    ['一次请求怎样交接','Prefill 计算输入序列并生成对应的 KV。分离部署时，系统需要把 Decode 接下来所需的 KV 交过去，并协调目标槽位与请求状态。具体传输时序取决于引擎和后端。'],
+    ['下一轮只加 100 个 token 时','假设 Decode 缓存了前 1,500 个 token，而新输入是 1,600 个 token。Decode 侧可以复用的前缀长度，只说明接收端手里已有多少 KV。Prefill 要只算后缀，还需要能访问那 1,500 个 token 的有效前缀状态，或者采用能提供等价状态的计算路径。'],
+    ['如何定位瓶颈','分别记录 Prefill 等待时间、KV 传输字节数与耗时、Decode 等待时间。对照目标端 KV 占用和请求的首 token 延迟，判断先优化调度、网络还是算力。']
+  ]},
+  {id:'moe', date:'2026-12-10', topic:'分布式', title:'MoE 的 token 如何出发，又如何回来？', summary:'把 Router、Dispatch、专家批处理和 Combine 串成一条链。', sections:[
+    ['先按专家分桶','Router 为每个 token 选出若干专家及其权重。假设一个 token 命中四个不同节点上的专家，它的隐向量会在 dispatch 时按对应目的地分发。'],
+    ['在目标节点做批处理','目标节点按本地专家聚合来自多个源 rank 的 token。同一个专家收到的输入可以合在一起计算，实际批大小由本轮路由分布决定。'],
+    ['按原 token 合并','专家结果回到需要它们的 rank，再按 token 位置和路由权重做聚合。分析尾延迟时，可以同时观察节点间传输量与最繁忙专家收到的 token 数。']
+  ]},
+  {id:'kv', date:'2026-12-09', topic:'KV Cache', title:'KV Cache 的两本账：占多少，读多少？', summary:'用一个数字例子拆解显存容量与每步读取量。', sections:[
+    ['先算容量','假设某一层每个 token 有 8 个 KV 头，头维度 128，K 和 V 都用 BF16。单 token 需要 2 × 8 × 128 × 2 = 4,096 字节。32,768 个 token 对应每层 128 MiB，未计元数据和分配开销。'],
+    ['再算读取','完整注意力需要处理上下文中的 K 和 V。若稀疏注意力只为主注意力计算选出 2,048 个位置，同样张量布局下，选中的 K/V 有效数据为 8 MiB。实际访存还取决于索引成本、读取布局与缓存命中。']
+  ]},
+  {id:'gpu', date:'2026-12-08', topic:'GPU 与 Kernel', title:'100 个 Decode 请求合批，发生了什么？', summary:'Linear 可以一起做 GEMM，Attention 仍要找到各自的上下文。', sections:[
+    ['合批复用权重','把 100 个不同请求当前步的隐向量沿 batch 维堆起来，线性层就可以共用同一份权重做矩阵乘。'],
+    ['注意力按请求查 KV','Attention kernel 可以一次处理整批请求。每个 query 仍通过该请求对应的页表和序列长度定位自己的 KV，计算可以调度到同一个 kernel 内。']
+  ]}
+];
+const categories = ['全部', ...new Set(posts.map(post => post.topic))];
+const byId = id => document.getElementById(id);
+let category = categories[0];
+
+function renderPosts() {
+  const query = byId('query').value.trim().toLowerCase();
+  const results = posts.filter(post =>
+    (category === '全部' || post.topic === category) &&
+    [post.title, post.topic, post.summary, ...post.sections.flat()].join(' ').toLowerCase().includes(query)
+  );
+  byId('count').textContent = results.length ? `${results.length} 篇笔记` : '没有匹配的笔记';
+  byId('posts').innerHTML = results.map(post => `
+    <article class="post"><time datetime="${post.date}">${post.date}</time>
+      <div><h3><a href="#post/${post.id}">${post.title}</a></h3><p>${post.summary}</p></div>
+      <span class="meta">${post.topic}</span>
+    </article>`).join('');
+}
+
+for (const topic of categories) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = topic;
+  button.setAttribute('aria-pressed', topic === category);
+  button.addEventListener('click', () => {
+    category = topic;
+    for (const option of byId('filters').children) {
+      option.setAttribute('aria-pressed', option === button);
+    }
+    renderPosts();
+  });
+  byId('filters').append(button);
+}
+byId('query').addEventListener('input', renderPosts);
+
+function route() {
+  const post = posts.find(item => location.hash === '#post/' + item.id);
+  byId('home').hidden = Boolean(post);
+  byId('reading').hidden = !post;
+  document.title = post ? post.title + ' · AI Infra Notes' : 'AI Infra Notes · DaveByteAI';
+  if (post) {
+    byId('reading').innerHTML = `<a class="back" href="#notes">返回文章索引</a>
+      <div class="meta">${post.topic} · ${post.date} · 样稿</div><h1>${post.title}</h1>
+      <p>${post.summary}</p>${post.sections.map(([heading, paragraph]) =>
+        `<h2>${heading}</h2><p>${paragraph}</p>`).join('')}`;
+    byId('reading').focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  } else if (location.hash === '#notes') {
+    byId('notes').scrollIntoView();
+  } else {
+    window.scrollTo(0, 0);
+  }
+}
+window.addEventListener('hashchange', route);
+renderPosts();
+route();
+</script>
+</html>
